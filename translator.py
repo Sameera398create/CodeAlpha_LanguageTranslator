@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 from deep_translator import GoogleTranslator
 import tkinter as tk
 from tkinter import ttk
@@ -37,141 +38,134 @@ def clear():
 def copy():
     root.clipboard_clear()
     root.clipboard_append(output_box.get("1.0", tk.END))
-    copy_btn.config(text="Copied ✓")
-    root.after(2000, lambda: copy_btn.config(text="Copy ⧉"))
+    copy_btn.config(text="Copied!")
+    root.after(2000, lambda: copy_btn.config(text="Copy"))
 
-# ── Main Window ──────────────────────────────────────────
+# Main Window
 root = tk.Tk()
 root.title("LinguaFlow")
-root.geometry("820x560")
-root.resizable(False, False)
-root.config(bg="#0f0e17")
+root.state("zoomed")
+root.config(bg="#ffe6f0")
 
-# ── Colours ──────────────────────────────────────────────
-BG       = "#0f0e17"
-CARD     = "#1a1a2e"
-ACCENT   = "#e94560"
-ACCENT2  = "#0f3460"
-TEXT     = "#fffffe"
-MUTED    = "#a7a9be"
-GREEN    = "#2ec4b6"
-FONT     = ("Segoe UI", 11)
-FONT_B   = ("Segoe UI", 11, "bold")
-TITLE_F  = ("Segoe UI", 22, "bold")
+# Colors
+BG      = "#ffe6f0"
+DARKBOX = "#2d1b2e"
+PINK    = "#ff6b9d"
+PINK2   = "#c44dff"
+BLUE    = "#4dc8ff"
+WHITE   = "#ffffff"
+MUTED   = "#999999"
+BORDER  = "#ffb3d1"
+FONT    = ("Segoe UI", 11)
+FONT_B  = ("Segoe UI", 12, "bold")
 
-# ── Title ─────────────────────────────────────────────────
+# Title
 title_frame = tk.Frame(root, bg=BG)
-title_frame.pack(pady=(28, 6))
-
-tk.Label(title_frame, text="🌐 LinguaFlow",
-         font=TITLE_F, bg=BG, fg=TEXT).pack()
+title_frame.pack(pady=(30, 4), fill="x")
+tk.Label(title_frame, text="LinguaFlow",
+         font=("Segoe UI", 26, "bold"), bg=BG, fg=PINK).pack()
 tk.Label(title_frame, text="Translate across 11 languages instantly",
-         font=("Segoe UI", 10), bg=BG, fg=MUTED).pack()
+         font=("Segoe UI", 10), bg=BG, fg=MUTED).pack(pady=(4, 0))
 
-# ── Divider ───────────────────────────────────────────────
-tk.Frame(root, bg=ACCENT, height=2, width=700).pack(pady=(6, 16))
+# Divider
+tk.Frame(root, bg=PINK, height=2).pack(fill="x", padx=80, pady=(12, 18))
 
-# ── Dropdowns Row ─────────────────────────────────────────
-drop_frame = tk.Frame(root, bg=BG)
-drop_frame.pack()
-
+# Dropdowns style
 style = ttk.Style()
 style.theme_use("clam")
 style.configure("TCombobox",
-    fieldbackground=CARD,
-    background=CARD,
-    foreground=TEXT,
-    arrowcolor=ACCENT,
-    bordercolor=ACCENT2,
-    lightcolor=CARD,
-    darkcolor=CARD,
-    font=FONT)
+    fieldbackground=DARKBOX, background=DARKBOX,
+    foreground=WHITE, arrowcolor=PINK,
+    bordercolor=BORDER, font=FONT)
 style.map("TCombobox",
-    fieldbackground=[("readonly", CARD)],
-    foreground=[("readonly", TEXT)])
+    fieldbackground=[("readonly", DARKBOX)],
+    foreground=[("readonly", WHITE)])
 
-def make_label(parent, text):
-    tk.Label(parent, text=text, font=("Segoe UI", 9),
-             bg=BG, fg=MUTED).pack(anchor="w", padx=4)
+drop_frame = tk.Frame(root, bg=BG)
+drop_frame.pack()
 
-# Source
+# Source dropdown
 src_col = tk.Frame(drop_frame, bg=BG)
-src_col.pack(side="left", padx=20)
-make_label(src_col, "SOURCE LANGUAGE")
+src_col.pack(side="left", padx=40)
+tk.Label(src_col, text="SOURCE LANGUAGE",
+         font=("Segoe UI", 9), bg=BG, fg=MUTED).pack(anchor="w")
 source_var = tk.StringVar(value="Auto Detect")
 source_dropdown = ttk.Combobox(src_col, textvariable=source_var,
-    values=list(languages.keys()), width=22, state="readonly")
+    values=list(languages.keys()), width=25, state="readonly")
 source_dropdown.pack()
 
-# Arrow label
-tk.Label(drop_frame, text="  →  ", font=("Segoe UI", 18, "bold"),
-         bg=BG, fg=ACCENT).pack(side="left", pady=14)
+# Arrow
+tk.Label(drop_frame, text="->",
+         font=("Segoe UI", 20, "bold"), bg=BG, fg=PINK).pack(
+         side="left", pady=14, padx=10)
 
-# Target
+# Target dropdown
 tgt_col = tk.Frame(drop_frame, bg=BG)
-tgt_col.pack(side="left", padx=20)
-make_label(tgt_col, "TARGET LANGUAGE")
+tgt_col.pack(side="left", padx=40)
+tk.Label(tgt_col, text="TARGET LANGUAGE",
+         font=("Segoe UI", 9), bg=BG, fg=MUTED).pack(anchor="w")
 target_var = tk.StringVar(value="German")
 target_dropdown = ttk.Combobox(tgt_col, textvariable=target_var,
     values=[l for l in languages.keys() if l != "Auto Detect"],
-    width=22, state="readonly")
+    width=25, state="readonly")
 target_dropdown.pack()
 
-# ── Text Boxes ────────────────────────────────────────────
+# Text Boxes
 box_frame = tk.Frame(root, bg=BG)
-box_frame.pack(pady=18)
+box_frame.pack(pady=16, fill="x", padx=80)
 
-def make_textbox(parent, placeholder, editable=True):
-    frame = tk.Frame(parent, bg=ACCENT2, padx=1, pady=1)
-    frame.pack(side="left", padx=14)
-    box = tk.Text(frame, height=10, width=34,
-                  font=("Segoe UI", 11),
-                  bg=CARD, fg=TEXT,
-                  insertbackground=ACCENT,
-                  relief="flat",
-                  padx=12, pady=10,
-                  wrap="word",
-                  state="normal" if editable else "disabled")
-    box.pack()
-    return box
-
-# Input label
+# Input box
 left_col = tk.Frame(box_frame, bg=BG)
-left_col.pack(side="left")
-tk.Label(left_col, text="ENTER TEXT", font=("Segoe UI", 9),
-         bg=BG, fg=MUTED).pack(anchor="w", padx=14)
-input_box = make_textbox(left_col, "Type here...")
+left_col.pack(side="left", fill="x", expand=True, padx=(0, 14))
+tk.Label(left_col, text="ENTER TEXT",
+         font=("Segoe UI", 9, "bold"), bg=BG, fg=PINK).pack(anchor="w", pady=(0, 4))
+input_frame = tk.Frame(left_col, bg=BORDER, padx=1, pady=1)
+input_frame.pack(fill="x")
+input_box = tk.Text(input_frame, height=12, font=("Segoe UI", 12),
+                    bg=DARKBOX, fg=WHITE,
+                    insertbackground=PINK,
+                    relief="flat", padx=14, pady=12, wrap="word")
+input_box.pack(fill="x")
 
-# Output label
+# Output box
 right_col = tk.Frame(box_frame, bg=BG)
-right_col.pack(side="left")
-tk.Label(right_col, text="TRANSLATION", font=("Segoe UI", 9),
-         bg=BG, fg=MUTED).pack(anchor="w", padx=14)
-output_box = make_textbox(right_col, "Translation...", editable=False)
+right_col.pack(side="left", fill="x", expand=True, padx=(14, 0))
+tk.Label(right_col, text="TRANSLATION",
+         font=("Segoe UI", 9, "bold"), bg=BG, fg=PINK).pack(anchor="w", pady=(0, 4))
+output_frame = tk.Frame(right_col, bg=BORDER, padx=1, pady=1)
+output_frame.pack(fill="x")
+output_box = tk.Text(output_frame, height=12, font=("Segoe UI", 12),
+                     bg=DARKBOX, fg=WHITE,
+                     insertbackground=PINK,
+                     relief="flat", padx=14, pady=12, wrap="word",
+                     state="disabled")
+output_box.pack(fill="x")
 
-# ── Buttons ───────────────────────────────────────────────
+# Buttons
 btn_frame = tk.Frame(root, bg=BG)
-btn_frame.pack(pady=6)
+btn_frame.pack(pady=16)
 
-def make_btn(parent, text, cmd, color, hover):
-    btn = tk.Button(parent, text=text, command=cmd,
-                    bg=color, fg=TEXT,
-                    font=FONT_B,
-                    relief="flat",
-                    padx=22, pady=8,
-                    cursor="hand2",
-                    activebackground=hover,
-                    activeforeground=TEXT,
-                    bd=0)
-    btn.pack(side="left", padx=10)
-    return btn
+tk.Button(btn_frame, text="Translate", command=translate,
+          bg=PINK, fg=WHITE, font=FONT_B, relief="flat",
+          padx=30, pady=10, cursor="hand2",
+          activebackground="#e05588",
+          activeforeground=WHITE).pack(side="left", padx=12)
 
-make_btn(btn_frame, "Translate ▶", translate, ACCENT,  "#c73652")
-make_btn(btn_frame, "Clear ✕",     clear,     ACCENT2, "#0a2744")
-copy_btn = make_btn(btn_frame, "Copy ⧉", copy, GREEN, "#25a99e")
+tk.Button(btn_frame, text="Clear", command=clear,
+          bg=BLUE, fg=WHITE, font=FONT_B, relief="flat",
+          padx=30, pady=10, cursor="hand2",
+          activebackground="#3ab5e8",
+          activeforeground=WHITE).pack(side="left", padx=12)
 
-# ── Footer ────────────────────────────────────────────────
-tk.Label(root, text="CodeAlpha AI Internship · Task 1 · Powered by Google Translate",
-         font=("Segoe UI", 8), bg=BG, fg=MUTED).pack(side="bottom", pady=10)
+copy_btn = tk.Button(btn_frame, text="Copy", command=copy,
+          bg=PINK2, fg=WHITE, font=FONT_B, relief="flat",
+          padx=30, pady=10, cursor="hand2",
+          activebackground="#b044e8",
+          activeforeground=WHITE)
+copy_btn.pack(side="left", padx=12)
+
+# Footer
+tk.Label(root, text="Made by Sameera  .  CodeAlpha AI Internship  .  Task 1",
+         font=("Segoe UI", 8), bg=BG, fg=MUTED).pack(side="bottom", pady=12)
 
 root.mainloop()
